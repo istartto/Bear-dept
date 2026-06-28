@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>หมีทวงเงิน 🐻</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brown-dark: #2C1A0E;
+    --brown-mid: #5C3317;
+    --brown: #8B4513;
+    --caramel: #C8822A;
+    --caramel-light: #E8A84A;
+    --cream: #F5ECD7;
+    --cream-mid: #EDD9B0;
+    --cream-dark: #D4B483;
+    --bg: #1A0F07;
+    --card: #2A1810;
+    --surface: #3A2418;
+    --border: rgba(200,130,42,0.2);
+    --border-strong: rgba(200,130,42,0.4);
+    --text: #F5ECD7;
+    --text-muted: #9A7A5A;
+    --text-dim: #6A4A2A;
+    --pink: #E8A84A;
+    --pink-light: #3A2410;
+    --pink-mid: #6A4A20;
+    --teal: #7CB89A;
+    --teal-light: #0F2A1A;
+    --teal-mid: #2A5A3A;
+    --purple: #B8A0E0;
+    --purple-light: #1E1530;
+    --purple-mid: #4A3870;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 8px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--card);
+    padding: 18px 20px 0;
+    border-bottom: 0.5px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-title {
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    padding-bottom: 14px;
+    color: var(--caramel-light);
+    letter-spacing: -0.3px;
+  }
+  .app-title .bear { font-size: 22px; margin-right: 6px; }
+
+  /* TABS */
+  .tabs { display: flex; }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--caramel-light); border-bottom-color: var(--caramel-light); }
+
+  /* CONTENT */
+  .tab-content { display: none; padding: 16px; padding-bottom: 48px; }
+  .tab-content.active { display: block; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  input[type="date"], input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text);
+    background: var(--surface);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+    color-scheme: dark;
+  }
+  input:focus { border-color: var(--caramel); }
+  input::placeholder { color: var(--text-dim); }
+
+  /* SELECTOR TAGS */
+  .tag-row { display: flex; gap: 8px; }
+  .tag {
+    flex: 1;
+    padding: 11px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+  .tag.sel-n { border-color: var(--caramel); background: var(--pink-light); color: var(--caramel-light); }
+  .tag.sel-s { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+  .tag.sel-b { border-color: var(--purple); background: var(--purple-light); color: var(--purple); }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .btn:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-primary { background: linear-gradient(135deg, var(--caramel), var(--caramel-light)); color: var(--brown-dark); }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 0.5px solid var(--border); }
+  .btn-clear { background: var(--surface); color: var(--caramel-light); border: 1px solid var(--border-strong); }
+  .btn-danger-outline { background: transparent; color: #E07070; border: 1px solid rgba(224,112,112,0.3); font-size: 13px; padding: 10px; }
+
+  /* SUMMARY BOX */
+  .summary-box {
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-box::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    opacity: 0.08;
+    background: white;
+  }
+  .summary-box.owe-n { background: linear-gradient(135deg, #3A2008, #5A3010); border: 1px solid rgba(200,130,42,0.3); }
+  .summary-box.owe-s { background: linear-gradient(135deg, #082A18, #105030); border: 1px solid rgba(124,184,154,0.3); }
+  .summary-box.balanced { background: linear-gradient(135deg, #1A2A10, #2A4020); border: 1px solid rgba(100,180,100,0.3); }
+  .summary-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.45); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .summary-amount { font-size: 32px; font-weight: 800; line-height: 1; }
+  .summary-amount.caramel { color: var(--caramel-light); }
+  .summary-amount.teal { color: var(--teal); }
+  .summary-amount.green { color: #7ADA8A; }
+  .summary-desc { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+
+  /* TOTALS ROW */
+  .totals-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .total-chip {
+    flex: 1;
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+  }
+  .total-chip-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .total-chip-val { font-size: 17px; font-weight: 700; }
+  .total-chip-val.caramel { color: var(--caramel-light); }
+  .total-chip-val.teal { color: var(--teal); }
+
+  /* EXPENSE ITEM */
+  .expense-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .expense-left { flex: 1; min-width: 0; }
+  .expense-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expense-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .expense-amount { font-size: 16px; font-weight: 700; color: var(--caramel-light); }
+  .expense-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+  /* BADGES */
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+  .badge-n { background: var(--pink-light); color: var(--caramel-light); border: 0.5px solid var(--pink-mid); }
+  .badge-s { background: var(--teal-light); color: var(--teal); border: 0.5px solid var(--teal-mid); }
+  .badge-b { background: var(--purple-light); color: var(--purple); border: 0.5px solid var(--purple-mid); }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.15s;
+    border-radius: 50%;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .delete-btn:hover { color: #E07070; background: rgba(224,112,112,0.1); }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 12px; margin-top: 4px;
+  }
+
+  /* HISTORY */
+  .history-period {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .history-header {
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .history-header-left { flex: 1; }
+  .history-period-title { font-size: 13px; font-weight: 700; color: var(--cream); }
+  .history-summary-text { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .history-item {
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-delete-btn {
+    background: none;
+    border: 1px solid rgba(224,112,112,0.25);
+    color: #E07070;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .history-delete-btn:hover { background: rgba(224,112,112,0.1); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 24px 20px 36px;
+    width: 100%; max-width: 480px;
+    border-top: 0.5px solid var(--border-strong);
+  }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--cream); }
+  .modal-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns .btn { flex: 1; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 52px 20px; color: var(--text-muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; line-height: 1.6; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    color: var(--cream);
+    border: 0.5px solid var(--border-strong);
+    padding: 11px 22px;
+    border-radius: 28px;
+    font-size: 14px;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* LOADING */
+  .loading-bar {
+    height: 2px;
+    background: linear-gradient(90deg, var(--caramel), var(--caramel-light));
+    border-radius: 2px;
+    margin-bottom: 16px;
+    animation: pulse 1.2s ease-in-out infinite;
+    display: none;
+  }
+  .loading-bar.active { display: block; }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* DIVIDER */
+  .divider { height: 0.5px; background: var(--border); margin: 16px 0; }
+
+  .clear-btn-wrap { margin-top: 10px; }
+  .net-highlight { font-size: 13px; font-weight: 700; }
+  .net-highlight.caramel { color: var(--caramel-light); }
+  .net-highlight.teal { color: var(--teal); }
+
+  /* BREAKDOWN */
+  .breakdown-row { margin-bottom: 16px; }
+  .breakdown-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .breakdown-chips { display: flex; gap: 8px; }
+  .breakdown-chip { flex: 1; border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; border: 0.5px solid; }
+  .breakdown-chip-label { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+  .breakdown-chip-val { font-size: 14px; font-weight: 700; }
+  .chip-n { background: var(--pink-light); border-color: var(--pink-mid); }
+  .chip-n .breakdown-chip-val { color: var(--caramel-light); }
+  .chip-s { background: var(--teal-light); border-color: var(--teal-mid); }
+  .chip-s .breakdown-chip-val { color: var(--teal); }
+  .chip-b { background: var(--purple-light); border-color: var(--purple-mid); }
+  .chip-b .breakdown-chip-val { color: var(--purple); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title"><span class="bear">🐻</span>หมีทวงเงิน</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('add')">➕ บันทึก</button>
+    <button class="tab-btn" onclick="switchTab('log')">📋 รายการ</button>
+    <button class="tab-btn" onclick="switchTab('history')">🗂 ประวัติ</button>
+  </div>
+</div>
+
+<!-- TAB 1: ADD -->
+<div id="tab-add" class="tab-content active">
+  <div class="card">
+    <div class="loading-bar" id="add-loading"></div>
+    <div class="form-group">
+      <label>วันที่ <span id="date-display" style="color:var(--caramel-light);font-weight:700;letter-spacing:0;text-transform:none;font-size:13px"></span></label>
+      <input type="date" id="inp-date" oninput="updateDateDisplay()">
+    </div>
+    <div class="form-group">
+      <label>รายการ</label>
+      <input type="text" id="inp-name" placeholder="เช่น ข้าวมันไก่, ชานม...">
+    </div>
+    <div class="form-group">
+      <label>ราคา (บาท)</label>
+      <input type="number" id="inp-amount" placeholder="0.00" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>ค่าใช้จ่ายของ</label>
+      <div class="tag-row" id="for-tags">
+        <div class="tag" data-for="Nuknick" onclick="selectFor('Nuknick')">Nuknick</div>
+        <div class="tag" data-for="Start" onclick="selectFor('Start')">Start</div>
+        <div class="tag" data-for="Both" onclick="selectFor('Both')">Both</div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label>ใครจ่าย</label>
+      <div class="tag-row" id="paid-tags">
+        <div class="tag" data-paid="Nuknick" onclick="selectPaid('Nuknick')">Nuknick</div>
+        <div class="tag" data-paid="Start" onclick="selectPaid('Start')">Start</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addExpense()">☕ บันทึกรายการ</button>
+  </div>
+</div>
+
+<!-- TAB 2: LOG -->
+<div id="tab-log" class="tab-content">
+  <div class="loading-bar" id="log-loading"></div>
+  <div id="summary-area"></div>
+  <div class="totals-row">
+    <div class="total-chip">
+      <div class="total-chip-label">Nuknick จ่ายไป</div>
+      <div class="total-chip-val caramel" id="total-n">฿0</div>
+    </div>
+    <div class="total-chip">
+      <div class="total-chip-label">Start จ่ายไป</div>
+      <div class="total-chip-val teal" id="total-s">฿0</div>
+    </div>
+  </div>
+  <div class="breakdown-row" id="breakdown-row" style="display:none">
+    <div class="breakdown-title">รายจ่ายของใคร</div>
+    <div class="breakdown-chips">
+      <div class="breakdown-chip chip-n">
+        <div class="breakdown-chip-label">ของ Nuknick</div>
+        <div class="breakdown-chip-val" id="break-n">฿0</div>
+      </div>
+      <div class="breakdown-chip chip-s">
+        <div class="breakdown-chip-label">ของ Start</div>
+        <div class="breakdown-chip-val" id="break-s">฿0</div>
+      </div>
+      <div class="breakdown-chip chip-b">
+        <div class="breakdown-chip-label">ของทั้งคู่</div>
+        <div class="breakdown-chip-val" id="break-b">฿0</div>
+      </div>
+    </div>
+  </div>
+  <div class="section-title">รายการที่ยังไม่เคลียร์</div>
+  <div id="expenses-list"></div>
+  <div id="clear-section" class="clear-btn-wrap" style="display:none;">
+    <button class="btn btn-clear" onclick="openClearModal()">✓ เคลียร์บัญชี</button>
+  </div>
+</div>
+
+<!-- TAB 3: HISTORY -->
+<div id="tab-history" class="tab-content">
+  <div class="loading-bar" id="history-loading"></div>
+  <div class="section-title">ประวัติทั้งหมด</div>
+  <div id="history-list"></div>
+</div>
+
+<!-- CLEAR MODAL -->
+<div class="modal-overlay hidden" id="clear-modal">
+  <div class="modal">
+    <div class="modal-title">เคลียร์บัญชีงวดนี้</div>
+    <div class="modal-desc" id="clear-modal-desc"></div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label>วันที่เคลียร์</label>
+      <input type="date" id="clear-date">
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeClearModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="confirmClear()">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE HISTORY MODAL -->
+<div class="modal-overlay hidden" id="del-history-modal">
+  <div class="modal">
+    <div class="modal-title">ลบประวัติงวดนี้?</div>
+    <div class="modal-desc">ข้อมูลจะหายถาวร ไม่สามารถกู้คืนได้</div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeDelHistoryModal()">ยกเลิก</button>
+      <button class="btn" style="background:#B03030;color:white;" onclick="confirmDelHistory()">ลบเลย</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhIUCBjZjogT76GS154F26YvoMLJB-GyoNT1ELasrYJ-n6vyljkrU8MBwN9sHITzSb/exec';
+
+let selectedFor = null, selectedPaid = null;
+let pendingDelHistoryId = null;
+
+/* ── API helpers ── */
+async function apiGet(action, params) {
+  let url = SCRIPT_URL + '?action=' + action;
+  if (params) Object.keys(params).forEach(k => { url += '&' + k + '=' + encodeURIComponent(params[k]); });
+  const r = await fetch(url);
+  return r.json();
+}
+async function apiPost(body) {
+  // no-cors needed for Apps Script — response is opaque, assume ok
+  await fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: JSON.stringify(body)
+  });
+  return { status: 'ok' };
+}
+
+/* ── Rows → objects ── */
+function rowsToExpenses(rows) {
+  return rows.filter(r => r[0]).map(r => ({
+    id: r[0], date: r[1], name: r[2],
+    amount: parseFloat(r[3]), forPerson: r[4], paidBy: r[5]
+  }));
+}
+function rowsToHistory(rows) {
+  return rows.filter(r => r[0]).map(r => ({
+    id: r[0], clearDate: r[1], summary: r[2],
+    net: parseFloat(r[3]), totalN: parseFloat(r[4]), totalS: parseFloat(r[5]),
+    expenses: (() => { try { return JSON.parse(r[6]); } catch(e) { return []; } })()
+  }));
+}
+
+/* ── Date ── */
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function parseDate(s) {
+  if (!s) return null;
+  // Google Sheets may return "Date(2025,5,22)" or "2025-06-22" or a JS Date string
+  const gs = String(s).match(/Date\((\d+),(\d+),(\d+)\)/);
+  if (gs) return new Date(+gs[1], +gs[2], +gs[3]);
+  // ISO yyyy-mm-dd
+  const iso = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return new Date(+iso[1], +iso[2]-1, +iso[3]);
+  // Fallback: try native parse but fix timezone
+  const d = new Date(s);
+  if (!isNaN(d)) return d;
+  return null;
+}
+function fmtDate(s, opts) {
+  if (!s) return '';
+  const d = parseDate(s);
+  if (!d || isNaN(d)) return String(s);
+  return d.toLocaleDateString('th-TH', opts || {day:'numeric', month:'short'});
+}
+
+/* ── Selectors ── */
+function selectFor(val) {
+  selectedFor = val;
+  document.querySelectorAll('#for-tags .tag').forEach(el => {
+    el.className = 'tag';
+    const v = el.dataset.for;
+    if (v === val) el.classList.add(v === 'Nuknick' ? 'sel-n' : v === 'Start' ? 'sel-s' : 'sel-b');
+  });
+}
+function selectPaid(val) {
+  selectedPaid = val;
+  document.querySelectorAll('#paid-tags .tag').forEach(el => {
+    el.className = 'tag';
+    if (el.dataset.paid === val) el.classList.add(val === 'Nuknick' ? 'sel-n' : 'sel-s');
+  });
+}
+
+/* ── Balance ── */
+function calcBalance(expenses) {
+  let nOwes = 0, sOwes = 0;
+  expenses.forEach(e => {
+    const a = e.amount, half = a / 2;
+    if (e.forPerson === 'Both') {
+      if (e.paidBy === 'Nuknick') sOwes += half; else nOwes += half;
+    } else if (e.forPerson === 'Nuknick' && e.paidBy === 'Start') nOwes += a;
+    else if (e.forPerson === 'Start' && e.paidBy === 'Nuknick') sOwes += a;
+  });
+  return { net: nOwes - sOwes };
+}
+
+function summaryText(net) {
+  if (Math.abs(net) < 0.01) return 'ยอดเท่ากัน ไม่มีใครต้องโอน 🎉';
+  if (net > 0) return `Nuknick ต้องโอน ฿${net.toFixed(2)} ให้ Start`;
+  return `Start ต้องโอน ฿${Math.abs(net).toFixed(2)} ให้ Nuknick`;
+}
+
+function fmtBaht(n) {
+  return '฿' + n.toLocaleString('th-TH', {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+
+/* ── ADD ── */
+function updateDateDisplay() {
+  const val = document.getElementById('inp-date').value;
+  const el = document.getElementById('date-display');
+  if (!val) { el.textContent = ''; return; }
+  const [y,m,d] = val.split('-');
+  el.textContent = d + '/' + m + '/' + y;
+}
+
+async function addExpense() {
+  const date = document.getElementById('inp-date').value;
+  const name = document.getElementById('inp-name').value.trim();
+  const amount = parseFloat(document.getElementById('inp-amount').value);
+  if (!date) return showToast('กรุณาเลือกวันที่');
+  if (!name) return showToast('กรุณาใส่ชื่อรายการ');
+  if (!amount || amount <= 0) return showToast('กรุณาใส่ราคาที่ถูกต้อง');
+  if (!selectedFor) return showToast('กรุณาเลือกว่าค่าใช้จ่ายของใคร');
+  if (!selectedPaid) return showToast('กรุณาเลือกว่าใครจ่าย');
+
+  setLoading('add-loading', true);
+  try {
+    await apiPost({ action: 'addExpense', id: Date.now(), date, name, amount, forPerson: selectedFor, paidBy: selectedPaid });
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-amount').value = '';
+    selectedFor = null; selectedPaid = null;
+    document.querySelectorAll('.tag').forEach(el => el.className = 'tag');
+    showToast('บันทึกเรียบร้อย ☕');
+  } catch(e) { showToast('เกิดข้อผิดพลาด ลองใหม่นะ'); }
+  setLoading('add-loading', false);
+}
+
+/* ── LOG ── */
+async function renderLog() {
+  setLoading('log-loading', true);
+  const list = document.getElementById('expenses-list');
+  const summaryArea = document.getElementById('summary-area');
+  const clearSection = document.getElementById('clear-section');
+  list.innerHTML = '';
+
+  try {
+    const rows = await apiGet('getExpenses');
+    const expenses = rowsToExpenses(rows);
+
+    let totalN = 0, totalS = 0;
+    let breakN = 0, breakS = 0, breakB = 0;
+    expenses.forEach(e => {
+      if (e.paidBy === 'Nuknick') totalN += e.amount; else totalS += e.amount;
+      if (e.forPerson === 'Nuknick') breakN += e.amount;
+      else if (e.forPerson === 'Start') breakS += e.amount;
+      else breakB += e.amount;
+    });
+    document.getElementById('total-n').textContent = fmtBaht(totalN);
+    document.getElementById('total-s').textContent = fmtBaht(totalS);
+    document.getElementById('break-n').textContent = fmtBaht(breakN);
+    document.getElementById('break-s').textContent = fmtBaht(breakS);
+    document.getElementById('break-b').textContent = fmtBaht(breakB);
+
+    const brow = document.getElementById('breakdown-row');
+    if (expenses.length === 0) {
+      summaryArea.innerHTML = '';
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">☕</div><div class="empty-text">ยังไม่มีรายการ<br>ไปบันทึกในแท็บแรกก่อนนะ</div></div>`;
+      clearSection.style.display = 'none';
+      brow.style.display = 'none';
+      setLoading('log-loading', false);
+      return;
+    }
+    brow.style.display = 'block';
+    clearSection.style.display = 'block';
+
+    const { net } = calcBalance(expenses);
+    let boxClass, amtClass, amtText, desc;
+    if (Math.abs(net) < 0.01) {
+      boxClass='balanced'; amtClass='green'; amtText='เท่ากันพอดี 🎉'; desc='ไม่มีใครต้องจ่ายเพิ่ม';
+    } else if (net > 0) {
+      boxClass='owe-n'; amtClass='caramel'; amtText=fmtBaht(net); desc='Nuknick ต้องโอนให้ Start';
+    } else {
+      boxClass='owe-s'; amtClass='teal'; amtText=fmtBaht(Math.abs(net)); desc='Start ต้องโอนให้ Nuknick';
+    }
+    summaryArea.innerHTML = `<div class="summary-box ${boxClass}">
+      <div class="summary-label">สรุปตอนนี้</div>
+      <div class="summary-amount ${amtClass}">${amtText}</div>
+      <div class="summary-desc">${desc}</div>
+    </div>`;
+
+    const sorted = [...expenses].sort((a,b) => b.date.localeCompare(a.date));
+    list.innerHTML = sorted.map(e => {
+      const fb = e.forPerson === 'Nuknick' ? `<span class="badge badge-n">Nuknick</span>`
+        : e.forPerson === 'Start' ? `<span class="badge badge-s">Start</span>`
+        : `<span class="badge badge-b">Both</span>`;
+      const pb = e.paidBy === 'Nuknick' ? `<span class="badge badge-n">จ่ายโดย N</span>`
+        : `<span class="badge badge-s">จ่ายโดย S</span>`;
+      return `<div class="expense-item">
+        <div class="expense-left">
+          <div class="expense-name">${e.name}</div>
+          <div class="expense-meta">${fmtDate(e.date)} ${fb} ${pb}</div>
+        </div>
+        <div class="expense-right">
+          <div class="expense-amount">${fmtBaht(e.amount)}</div>
+          <button class="delete-btn" onclick="deleteExpense('${e.id}')" aria-label="ลบ">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">โหลดข้อมูลไม่ได้<br>ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</div></div>`;
+  }
+  setLoading('log-loading', false);
+}
+
+async function deleteExpense(id) {
+  setLoading('log-loading', true);
+  try {
+    await apiGet('deleteExpense', { id });
+    showToast('ลบรายการแล้ว');
+    await renderLog();
+  } catch(e) { showToast('เกิดข้อผิดพลาด'); setLoading('log-loading', false); }
+}
+
+/* ── CLEAR MODAL ── */
+async function openClearModal() {
+  const rows = await apiGet('getExpenses');
+  const expenses = rowsToExpenses(rows);
+  const { net } = calcBalance(expenses);
+  document.getElementById('clear-modal-desc').textContent = summaryText(net) + '\n\nเลือกวันที่แล้วกดยืนยันเพื่อเคลียร์';
+  document.getElementById('clear-date').value = todayStr();
+  document.getElementById('clear-modal').classList.remove('hidden');
+}
+function closeClearModal() { document.getElementById('clear-modal').classList.add('hidden'); }
+
+async function confirmClear() {
+  const clearDate = document.getElementById('clear-date').value;
+  if (!clearDate) return showToast('กรุณาเลือกวันที่เคลียร์');
+  closeClearModal();
+  setLoading('log-loading', true);
+  try {
+    const rows = await apiGet('getExpenses');
+    const expenses = rowsToExpenses(rows);
+    const { net } = calcBalance(expenses);
+    let totalN = 0, totalS = 0;
+    expenses.forEach(e => { if (e.paidBy === 'Nuknick') totalN += e.amount; else totalS += e.amount; });
+    await apiPost({
+      action: 'clearExpenses', id: Date.now(), clearDate,
+      summary: summaryText(net), net, totalN, totalS, expenses
+    });
+    showToast('เคลียร์บัญชีเรียบร้อย ✓');
+    await renderLog();
+  } catch(e) { showToast('เกิดข้อผิดพลาด'); setLoading('log-loading', false); }
+}
+
+/* ── HISTORY ── */
+async function renderHistory() {
+  setLoading('history-loading', true);
+  const el = document.getElementById('history-list');
+  el.innerHTML = '';
+  try {
+    const rows = await apiGet('getHistory');
+    const history = rowsToHistory(rows).reverse();
+    if (history.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-icon">🗂️</div><div class="empty-text">ยังไม่มีประวัติ<br>เมื่อกด "เคลียร์บัญชี" ข้อมูลจะมาที่นี่</div></div>`;
+      setLoading('history-loading', false); return;
+    }
+    el.innerHTML = history.map(h => {
+      const clearDateStr = fmtDate(h.clearDate, {day:'numeric', month:'long', year:'numeric'});
+      const netColor = h.net > 0.01 ? 'caramel' : h.net < -0.01 ? 'teal' : '';
+      const items = [...(h.expenses||[])].sort((a,b) => b.date.localeCompare(a.date)).map(e => {
+        const fb = e.forPerson === 'Nuknick' ? `<span class="badge badge-n">Nuknick</span>`
+          : e.forPerson === 'Start' ? `<span class="badge badge-s">Start</span>`
+          : `<span class="badge badge-b">Both</span>`;
+        return `<div class="history-item">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.name}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px">${fmtDate(e.date)} · ${fb} · จ่ายโดย ${e.paidBy}</div>
+          </div>
+          <div style="font-size:14px;font-weight:700;color:var(--caramel-light);margin-left:8px">${fmtBaht(e.amount)}</div>
+        </div>`;
+      }).join('');
+      return `<div class="history-period">
+        <div class="history-header">
+          <div class="history-header-left">
+            <div class="history-period-title">เคลียร์เมื่อ ${clearDateStr}</div>
+            <div class="history-summary-text">${h.summary}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+            <div style="text-align:right">
+              <div style="font-size:10px;color:var(--text-muted)">ยอดโอน</div>
+              <div class="net-highlight ${netColor}">${Math.abs(h.net) < 0.01 ? '–' : fmtBaht(Math.abs(h.net))}</div>
+            </div>
+            <button class="history-delete-btn" onclick="openDelHistoryModal('${h.id}')">ลบ</button>
+          </div>
+        </div>
+        ${items}
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">โหลดข้อมูลไม่ได้</div></div>`;
+  }
+  setLoading('history-loading', false);
+}
+
+function openDelHistoryModal(id) {
+  pendingDelHistoryId = id;
+  document.getElementById('del-history-modal').classList.remove('hidden');
+}
+function closeDelHistoryModal() {
+  pendingDelHistoryId = null;
+  document.getElementById('del-history-modal').classList.add('hidden');
+}
+async function confirmDelHistory() {
+  if (!pendingDelHistoryId) return;
+  const idToDelete = pendingDelHistoryId;
+  closeDelHistoryModal();
+  setLoading('history-loading', true);
+  try {
+    await apiGet('deleteHistory', { id: idToDelete });
+    showToast('ลบประวัติแล้ว');
+    await renderHistory();
+  } catch(e) { showToast('เกิดข้อผิดพลาด'); setLoading('history-loading', false); }
+}
+
+/* ── UI helpers ── */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['add','log','history'][i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'log') renderLog();
+  if (name === 'history') renderHistory();
+}
+
+function setLoading(id, on) {
+  document.getElementById(id).classList.toggle('active', on);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.getElementById('clear-modal').addEventListener('click', function(e) { if(e.target===this) closeClearModal(); });
+document.getElementById('del-history-modal').addEventListener('click', function(e) { if(e.target===this) closeDelHistoryModal(); });
+
+document.getElementById('inp-date').value = todayStr();
+updateDateDisplay();
+</script>
+</body>
+</html>
